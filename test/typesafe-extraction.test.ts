@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { TypeSafeLlmAdapter, typesafeLlmAdapter } from "@/lib/ai/typesafe-llm-adapter";
+import {
+  TypeSafeLlmAdapter,
+  typesafeLlmAdapter,
+} from "@/lib/ai/typesafe-llm-adapter";
 import { rankCandidate } from "@/lib/ranking";
 import type { ScoringConfig } from "@/types/domain";
 
@@ -23,7 +26,8 @@ describe("TypeSafeLlmAdapter", () => {
   it("falls back gracefully when resolver returns null", async () => {
     const fallbackAdapter = new TypeSafeLlmAdapter(() => null);
     const { profile, warnings } = await fallbackAdapter.extractProfile({
-      jobDescription: "Senior TypeScript Engineer with React and PostgreSQL experience.",
+      jobDescription:
+        "Senior TypeScript Engineer with React and PostgreSQL experience.",
       candidateText: syntheticCv,
     });
 
@@ -40,12 +44,15 @@ describe("TypeSafeLlmAdapter", () => {
 
     expect(profile.skills).toHaveLength(0);
     expect(profile.confidence).toBe("low");
-    expect(warnings).toContain("No candidate text was available for extraction.");
+    expect(warnings).toContain(
+      "No candidate text was available for extraction.",
+    );
   });
 
   it("extracts and ranks candidate with real or mock adapter", async () => {
     const { profile, warnings } = await typesafeLlmAdapter.extractProfile({
-      jobDescription: "Senior TypeScript Engineer with React and PostgreSQL experience.",
+      jobDescription:
+        "Senior TypeScript Engineer with React and PostgreSQL experience.",
       candidateText: syntheticCv,
     });
 
