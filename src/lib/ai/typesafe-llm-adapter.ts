@@ -18,12 +18,15 @@ let cachedApiKey: string | null = null;
 
 function resolveTypeSafeKey(): string | null {
   if (cachedApiKey) return cachedApiKey;
-  if (process.env.TYPESAFE_API_KEY && process.env.TYPESAFE_API_KEY.trim().length > 0) {
+  if (
+    process.env.TYPESAFE_API_KEY &&
+    process.env.TYPESAFE_API_KEY.trim().length > 0
+  ) {
     cachedApiKey = process.env.TYPESAFE_API_KEY.trim();
     return cachedApiKey;
   }
   try {
-    const key = execSync("security find-generic-password -s \"typesafe\" -w", {
+    const key = execSync('security find-generic-password -s "typesafe" -w', {
       encoding: "utf-8",
       stdio: ["pipe", "pipe", "ignore"],
       timeout: 1500,
@@ -39,7 +42,14 @@ function resolveTypeSafeKey(): string | null {
 /** Canonical fleet ledger (shared LOOKAORCHESTRATOR file); never throws, no-op off-Mac. */
 const LEDGER_FILE =
   process.env.TYPESAFE_LEDGER_PATH ??
-  path.join(os.homedir(), "Downloads", "LOOKAORCHESTRATOR", "logs", "typesafe", "jev.jsonl");
+  path.join(
+    os.homedir(),
+    "Downloads",
+    "LOOKAORCHESTRATOR",
+    "logs",
+    "typesafe",
+    "jev.jsonl",
+  );
 
 function ledger(entry: Record<string, unknown>): void {
   try {
@@ -51,7 +61,9 @@ function ledger(entry: Record<string, unknown>): void {
 }
 
 export class TypeSafeLlmAdapter implements LlmAdapter {
-  constructor(private readonly apiKeyResolver: () => string | null = resolveTypeSafeKey) {}
+  constructor(
+    private readonly apiKeyResolver: () => string | null = resolveTypeSafeKey,
+  ) {}
 
   async extractProfile(
     request: LlmExtractionRequest,
@@ -91,12 +103,16 @@ export class TypeSafeLlmAdapter implements LlmAdapter {
               instructions:
                 "Determine the candidate's professional seniority level based on their experience and technical scope.",
               criteria: {
-                intern: "Currently in school or seeking initial student internship/co-op placement.",
-                junior: "1-2 years of software development experience or early-career contributor.",
+                intern:
+                  "Currently in school or seeking initial student internship/co-op placement.",
+                junior:
+                  "1-2 years of software development experience or early-career contributor.",
                 mid: "3-5 years of autonomous production feature delivery and core system work.",
-                senior: "5+ years of extensive system design, mentoring, cross-functional delivery, or architectural ownership.",
+                senior:
+                  "5+ years of extensive system design, mentoring, cross-functional delivery, or architectural ownership.",
                 lead: "Staff, principal, or tech lead directing teams, complex architectures, or strategic roadmaps.",
-                manager: "Engineering manager or head of engineering focused on people, process, and delivery execution.",
+                manager:
+                  "Engineering manager or head of engineering focused on people, process, and delivery execution.",
               },
             },
             yearsExperienceRange: {
@@ -118,7 +134,8 @@ export class TypeSafeLlmAdapter implements LlmAdapter {
                 "Assess the quality, detail, and concrete evidence provided in the candidate resume/text.",
               criteria: {
                 high: "Contains detailed project bullets, technologies, metrics, and clear chronology.",
-                medium: "Contains moderate descriptions or summaries with adequate context.",
+                medium:
+                  "Contains moderate descriptions or summaries with adequate context.",
                 low: "Very sparse text, missing details, or vague claims.",
               },
             },
@@ -192,7 +209,9 @@ export class TypeSafeLlmAdapter implements LlmAdapter {
 
       const warnings: string[] = [...baseResult.warnings];
       if ((answers.meetsRequirements?.noul ?? 1) < 0.5) {
-        warnings.push("Candidate may not meet all core qualifications specified in the job description.");
+        warnings.push(
+          "Candidate may not meet all core qualifications specified in the job description.",
+        );
       }
 
       const profile: ExtractedProfile = {
